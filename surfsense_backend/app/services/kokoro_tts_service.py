@@ -1,10 +1,6 @@
 import asyncio
 from pathlib import Path
 
-import soundfile as sf
-import torch
-from kokoro import KPipeline
-
 
 class KokoroTTSService:
     """Kokoro TTS service for generating speech from text."""
@@ -32,6 +28,8 @@ class KokoroTTSService:
     def _initialize_pipeline(self):
         """Initialize the Kokoro pipeline."""
         try:
+            from kokoro import KPipeline
+
             self.pipeline = KPipeline(lang_code=self.lang_code)
         except Exception as e:
             print(f"Error initializing Kokoro pipeline: {e}")
@@ -74,6 +72,8 @@ class KokoroTTSService:
             voice_param = voice
             if isinstance(voice, str) and voice.endswith(".pt"):
                 try:
+                    import torch
+
                     voice_param = torch.load(voice, weights_only=True)
                 except Exception as e:
                     print(
@@ -107,6 +107,8 @@ class KokoroTTSService:
                 raise ValueError("No audio generated from text")
 
             # Save the audio file
+            import soundfile as sf
+
             sf.write(output_path, final_audio, 24000)  # Kokoro uses 24kHz sample rate
 
             return output_path

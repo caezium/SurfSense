@@ -5,7 +5,10 @@ from pathlib import Path
 import yaml
 from chonkie import AutoEmbeddings, CodeChunker, RecursiveChunker
 from dotenv import load_dotenv
-from rerankers import Reranker
+try:
+    from rerankers import Reranker
+except ImportError:
+    Reranker = None
 
 # Get the base directory of the project
 BASE_DIR = Path(__file__).resolve().parent.parent.parent

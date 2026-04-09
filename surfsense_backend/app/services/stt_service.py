@@ -4,8 +4,6 @@ import os
 import tempfile
 from pathlib import Path
 
-from faster_whisper import WhisperModel
-
 from app.config import config
 
 
@@ -20,11 +18,13 @@ class STTService:
             self.model_size = stt_service.split("/", 1)[1]
         else:
             self.model_size = "base"  # fallback
-        self._model: WhisperModel | None = None
+        self._model = None
 
-    def _get_model(self) -> WhisperModel:
+    def _get_model(self):
         """Lazy load the Whisper model."""
         if self._model is None:
+            from faster_whisper import WhisperModel
+
             # Use CPU with optimizations for better performance
             self._model = WhisperModel(
                 self.model_size,

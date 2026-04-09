@@ -1,0 +1,44 @@
+# =============================================================================
+# SurfSense Lite — API-only mode (no local ML models)
+# =============================================================================
+# Builds a ~2-3 GB backend image instead of ~16 GB by skipping torch,
+# docling, spacy, kokoro, faster-whisper, EasyOCR, Playwright, etc.
+#
+# Prerequisites: set these in your .env for API-based providers:
+#   ETL_SERVICE=LLAMACLOUD (or UNSTRUCTURED with API key)
+#   EMBEDDING_MODEL=cohere://embed-english-light-v3.0 (or openai://)
+#   TTS_SERVICE=openai/tts-1 (or any LiteLLM provider)
+#   STT_SERVICE=openai/whisper-1
+#   RERANKERS_ENABLED=FALSE
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.lite.yml up -d
+#
+# Or to build from source:
+#   docker compose -f docker-compose.yml -f docker-compose.lite.yml up -d --build
+# =============================================================================
+
+services:
+  backend:
+    image: surfsense-backend-lite:${SURFSENSE_VERSION:-latest}
+    build:
+      context: ../surfsense_backend
+      dockerfile: Dockerfile.lite
+      args:
+        INSTALL_LOCAL_MODELS: "false"
+
+  celery_worker:
+    image: surfsense-backend-lite:${SURFSENSE_VERSION:-latest}
+    build:
+      context: ../surfsense_backend
+      dockerfile: Dockerfile.lite
+      args:
+        INSTALL_LOCAL_MODELS: "false"
+
+  celery_beat:
+    image: surfsense-backend-lite:${SURFSENSE_VERSION:-latest}
+    build:
+      context: ../surfsense_backend
+      dockerfile: Dockerfile.lite
+      args:
+        INSTALL_LOCAL_MODELS: "false"

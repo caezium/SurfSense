@@ -4,6 +4,7 @@ version = "0.0.15"
 description = "SurfSense Backend"
 requires-python = ">=3.12"
 dependencies = [
+    # ── Core (always required) ──────────────────────────────────────────
     "alembic>=1.13.0",
     "asyncpg>=0.30.0",
     "authlib>=1.6.9",
@@ -12,12 +13,10 @@ dependencies = [
     "datasets>=2.21.0",
     "pyarrow>=15.0.0,<19.0.0",
     "discord-py>=2.5.2",
-    "docling>=2.15.0",
     "fastapi>=0.115.8",
     "github3.py==4.0.1",
     "google-api-python-client>=2.156.0",
     "google-auth-oauthlib>=1.2.1",
-    "kokoro>=0.9.4",
     "linkup-sdk>=0.2.4",
     "llama-cloud-services>=0.6.25",
     "Markdown>=3.7",
@@ -25,22 +24,15 @@ dependencies = [
     "notion-client>=2.3.0",
     "numpy>=1.24.0",
     "pgvector>=0.3.6",
-    "playwright>=1.50.0",
     "pypdf>=5.1.0",
     "python-ffmpeg>=2.0.12",
-    "rerankers[flashrank]>=0.7.1",
-    "sentence-transformers>=3.4.1",
     "slack-sdk>=3.34.0",
-    "soundfile>=0.13.1",
-    "spacy>=3.8.7",
-    "en-core-web-sm@https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
     "static-ffmpeg>=2.13",
     "tavily-python>=0.3.2",
     "uvicorn[standard]>=0.34.0",
     "validators>=0.34.0",
     "youtube-transcript-api>=1.0.3",
     "elasticsearch>=9.1.1",
-    "faster-whisper>=1.1.0",
     "celery[redis]>=5.5.3",
     "flower>=2.0.1",
     "redis>=5.2.1",
@@ -49,7 +41,7 @@ dependencies = [
     "fake-useragent>=2.2.0",
     "trafilatura>=2.0.0",
     "fastapi-users[oauth,sqlalchemy]>=15.0.3",
-    "chonkie[all]>=1.5.0",
+    "chonkie[catsu,openai,cohere,code]>=1.5.0",
     "langgraph-checkpoint-postgres>=3.0.2",
     "psycopg[binary,pool]>=3.3.2",
     "mcp>=1.25.0",
@@ -57,7 +49,6 @@ dependencies = [
     "sse-starlette>=3.1.1,<3.1.2",
     "gitingest>=0.3.1",
     "composio>=0.10.9",
-    "unstructured[all-docs]>=0.18.31",
     "unstructured-client>=0.42.3",
     "langchain-unstructured>=1.0.1",
     "slowapi>=0.1.9",
@@ -76,6 +67,22 @@ dependencies = [
     "azure-ai-documentintelligence>=1.0.2",
     "litellm>=1.83.0",
     "langchain-litellm>=0.6.4",
+]
+
+[project.optional-dependencies]
+# ── Local models (torch, OCR, TTS/STT, docling, etc.) ──────────────
+local-models = [
+    "chonkie[all]>=1.5.0",
+    "docling>=2.15.0",
+    "kokoro>=0.9.4",
+    "sentence-transformers>=3.4.1",
+    "soundfile>=0.13.1",
+    "spacy>=3.8.7",
+    "en-core-web-sm@https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    "faster-whisper>=1.1.0",
+    "rerankers[flashrank]>=0.7.1",
+    "unstructured[all-docs]>=0.18.31",
+    "playwright>=1.50.0",
 ]
 
 [dependency-groups]

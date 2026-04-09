@@ -1,0 +1,103 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# ── Build args ──────────────────────────────────────────────────────
+# Set to "true" to include torch, docling, kokoro, spacy, EasyOCR,
+# faster-whisper, rerankers, unstructured[all-docs], and Playwright.
+# Default "false" produces a ~2-3 GB image instead of ~16 GB.
+ARG INSTALL_LOCAL_MODELS=false
+
+# ── System dependencies ─────────────────────────────────────────────
+# espeak-ng, libsndfile1 are only needed for local TTS (kokoro)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    python3-dev \
+    ca-certificates \
+    curl \
+    wget \
+    unzip \
+    gnupg2 \
+    dos2unix \
+    git \
+    $([ "$INSTALL_LOCAL_MODELS" = "true" ] && echo "espeak-ng libsndfile1 libgl1 libglib2.0-0 libsm6 libxext6 libxrender1") \
+    && rm -rf /var/lib/apt/lists/*
+
+# ── Pandoc (needed for report export regardless of mode) ─────────────
+RUN ARCH=$(dpkg --print-architecture) && \
+    wget -qO /tmp/pandoc.deb "https://github.com/jgm/pandoc/releases/download/3.9/pandoc-3.9-1-${ARCH}.deb" && \
+    dpkg -i /tmp/pandoc.deb && \
+    rm /tmp/pandoc.deb
+
+# ── SSL certs ────────────────────────────────────────────────────────
+RUN update-ca-certificates
+RUN pip install --upgrade certifi pip-system-certs
+
+# ── Copy dependency files ────────────────────────────────────────────
+COPY pyproject.toml .
+COPY uv.lock .
+
+# ── PyTorch (only when local models are enabled) ─────────────────────
+RUN if [ "$INSTALL_LOCAL_MODELS" = "true" ]; then \
+        if [ "$(uname -m)" = "x86_64" ]; then \
+            pip install --no-cache-dir torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121; \
+        else \
+            pip install --no-cache-dir torch torchvision torchaudio; \
+        fi; \
+    fi
+
+# ── Python dependencies ─────────────────────────────────────────────
+RUN pip install --no-cache-dir uv && \
+    if [ "$INSTALL_LOCAL_MODELS" = "true" ]; then \
+        uv pip install --system --no-cache-dir -e ".[local-models]"; \
+    else \
+        uv pip install --system --no-cache-dir -e .; \
+    fi
+
+# ── SSL env vars ─────────────────────────────────────────────────────
+RUN CERTIFI_PATH=$(python -c "import certifi; print(certifi.where())") && \
+    echo "export SSL_CERT_FILE=$CERTIFI_PATH" >> /root/.bashrc && \
+    echo "export REQUESTS_CA_BUNDLE=$CERTIFI_PATH" >> /root/.bashrc
+ENV SSL_CERT_FILE=/usr/local/lib/python3.12/site-packages/certifi/cacert.pem
+ENV REQUESTS_CA_BUNDLE=/usr/local/lib/python3.12/site-packages/certifi/cacert.pem
+
+# ── Pre-download models (only when local models are enabled) ─────────
+RUN if [ "$INSTALL_LOCAL_MODELS" = "true" ]; then \
+        # EasyOCR models
+        mkdir -p /root/.EasyOCR/model && \
+        wget --no-check-certificate https://github.com/JaidedAI/EasyOCR/releases/download/v1.3/english_g2.zip -O /root/.EasyOCR/model/english_g2.zip || true && \
+        wget --no-check-certificate https://github.com/JaidedAI/EasyOCR/releases/download/pre-v1.1.6/craft_mlt_25k.zip -O /root/.EasyOCR/model/craft_mlt_25k.zip || true && \
+        cd /root/.EasyOCR/model && (unzip -o english_g2.zip || true) && (unzip -o craft_mlt_25k.zip || true) && \
+        # Docling models
+        python -c "try:\n    from docling.document_converter import DocumentConverter\n    conv = DocumentConverter()\nexcept:\n    pass" || true && \
+        # Playwright + Chromium
+        pip install playwright && playwright install chromium --with-deps; \
+    fi
+
+# ── Copy source code ────────────────────────────────────────────────
+COPY . .
+
+# ── Entrypoint ───────────────────────────────────────────────────────
+COPY scripts/docker/entrypoint.sh /app/scripts/docker/entrypoint.sh
+RUN dos2unix /app/scripts/docker/entrypoint.sh && chmod +x /app/scripts/docker/entrypoint.sh
+
+# ── Shared temp volume ───────────────────────────────────────────────
+RUN mkdir -p /shared_tmp
+ENV TMPDIR=/shared_tmp
+
+# ── Runtime env ──────────────────────────────────────────────────────
+ENV PYTHONPATH=/app
+ENV UVICORN_LOOP=asyncio
+ENV MALLOC_MMAP_THRESHOLD_=65536
+ENV MALLOC_TRIM_THRESHOLD_=131072
+ENV MALLOC_MMAP_MAX_=65536
+ENV SERVICE_ROLE=all
+
+# ── Celery tuning ────────────────────────────────────────────────────
+ENV CELERY_MAX_WORKERS=10
+ENV CELERY_MIN_WORKERS=2
+ENV CELERY_MAX_TASKS_PER_CHILD=50
+ENV CELERY_QUEUES=""
+
+EXPOSE 8000-8001
+CMD ["/app/scripts/docker/entrypoint.sh"]
