@@ -101,6 +101,9 @@ Tracked here so a future merge can decide what to keep:
 | `EMBEDDING_MODEL` default | We recommend `openai://text-embedding-3-small` for lite | Default `sentence-transformers/all-MiniLM-L6-v2` needs torch, not in lite image |
 | `surfsense_web/lib/features.ts` + `NEXT_PUBLIC_QUANT_BETA` | New env-gated allowlist hides every connector except Notion + WeChat from the catalog/source-add modal when `true` | Issue 0003 — beta researchers should not be distracted by 27+ unsupported sources |
 | `EnumConnectorName.WECHAT_CONNECTOR` | New enum entry (no UI/data wired yet) | Forward-declared so issue 0004 (WeChat connector) can wire data without touching enums |
+| `SearchSourceConnectorType.WECHAT_CONNECTOR` | Backend enum entry mirroring frontend | Issue 0004 — backend needs to recognize the connector type for future indexer dispatch |
+| `surfsense_backend/app/connectors/wechat/` | New connector module (URL → parsed article: title, author, date, markdown body, image URLs) with cached-HTML unit tests | Issue 0004 — single-URL 公众号 ingest. Route + indexer dispatch wiring is a deliberate follow-up |
+| `beautifulsoup4` added as direct dep | Was transitive via firecrawl/markdownify; now imported explicitly by the WeChat connector | Avoid relying on transitive availability for first-party code |
 | `surfsense_web/Dockerfile` + `docker-entrypoint.js` | Added `NEXT_PUBLIC_QUANT_BETA` placeholder + runtime substitution | Keeps a single image runtime-reconfigurable between beta and full mode |
 
 ## Known gaps surfaced while running 0001

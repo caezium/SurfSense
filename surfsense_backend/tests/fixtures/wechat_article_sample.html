@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--
+  Hand-trimmed snapshot of a real mp.weixin.qq.com/s/... article.
+  Preserves the DOM shape the connector relies on:
+    - h1#activity-name        (title)
+    - a#js_name               (author / official account name)
+    - em#publish_time         (publish date)
+    - div#js_content          (article body)
+    - <img data-src="...">    (lazy-loaded images inside body)
+  Body content kept tiny but in real Chinese so CJK extraction is exercised.
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta property="og:title" content="量化研报：因子拥挤度的最新观察">
+  <title>量化研报：因子拥挤度的最新观察</title>
+</head>
+<body>
+  <div id="img-content">
+    <h1 class="rich_media_title" id="activity-name">
+      量化研报：因子拥挤度的最新观察
+    </h1>
+    <div id="meta_content">
+      <span class="rich_media_meta rich_media_meta_text">
+        <a id="js_name" href="javascript:void(0);">某券商金工研究</a>
+      </span>
+      <em id="publish_time" class="rich_media_meta rich_media_meta_text">2024-11-15</em>
+    </div>
+    <div id="js_content">
+      <section>
+        <p>本周价值因子拥挤度回落至 30 分位，动量因子拥挤度上升至 75 分位。</p>
+      </section>
+      <section>
+        <h2>核心结论</h2>
+        <ul>
+          <li>价值因子短期仍具配置价值</li>
+          <li>动量因子需警惕反转风险</li>
+        </ul>
+        <p>具体数据见下表：</p>
+        <table>
+          <thead>
+            <tr><th>因子</th><th>拥挤度分位</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>价值</td><td>30%</td></tr>
+            <tr><td>动量</td><td>75%</td></tr>
+          </tbody>
+        </table>
+        <p>
+          <img data-src="https://mmbiz.qpic.cn/sample-figure-1.png" src="data:image/gif;base64,placeholder" alt="">
+        </p>
+      </section>
+    </div>
+  </div>
+  <script>
+    var publish_time = "2024-11-15";
+  </script>
+</body>
+</html>
