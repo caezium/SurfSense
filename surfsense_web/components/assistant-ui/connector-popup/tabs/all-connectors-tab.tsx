@@ -6,6 +6,7 @@ import { EnumConnectorName } from "@/contracts/enums/connector";
 import type { SearchSourceConnector } from "@/contracts/types/connector.types";
 import { usePlatform } from "@/hooks/use-platform";
 import { isSelfHosted } from "@/lib/env-config";
+import { isConnectorVisible } from "@/lib/features";
 import { ConnectorCard } from "../components/connector-card";
 import {
 	COMPOSIO_CONNECTORS,
@@ -86,24 +87,33 @@ export const AllConnectorsTab: FC<AllConnectorsTabProps> = ({
 	const passesDeploymentFilter = (c: { selfHostedOnly?: boolean; desktopOnly?: boolean }) =>
 		(!c.selfHostedOnly || selfHosted) && (!c.desktopOnly || isDesktop);
 
-	// Filter connectors based on search and deployment mode
+	// Hidden in quant-beta mode when the connector type is not on the allowlist
+	// (see lib/features.ts). When the flag is off this is a no-op.
+	const passesBetaFilter = (c: { connectorType?: string | null }) =>
+		isConnectorVisible(c.connectorType ?? null);
+
+	// Filter connectors based on search, deployment mode, and quant-beta gate
 	const filteredOAuth = OAUTH_CONNECTORS.filter(
-		(c) => matchesSearch(c.title, c.description) && passesDeploymentFilter(c)
+		(c) =>
+			matchesSearch(c.title, c.description) && passesDeploymentFilter(c) && passesBetaFilter(c)
 	);
 
 	const filteredCrawlers = CRAWLERS.filter(
-		(c) => matchesSearch(c.title, c.description) && passesDeploymentFilter(c)
+		(c) =>
+			matchesSearch(c.title, c.description) && passesDeploymentFilter(c) && passesBetaFilter(c)
 	);
 
 	const filteredOther = OTHER_CONNECTORS.filter(
-		(c) => matchesSearch(c.title, c.description) && passesDeploymentFilter(c)
+		(c) =>
+			matchesSearch(c.title, c.description) && passesDeploymentFilter(c) && passesBetaFilter(c)
 	);
 
 	// Filter Composio connectors
 	const filteredComposio = COMPOSIO_CONNECTORS.filter(
 		(c) =>
-			c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-			c.description.toLowerCase().includes(searchQuery.toLowerCase())
+			(c.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				c.description.toLowerCase().includes(searchQuery.toLowerCase())) &&
+			passesBetaFilter(c)
 	);
 
 	const nativeGoogleDriveConnectors = filteredOAuth.filter(

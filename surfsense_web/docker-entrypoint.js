@@ -27,6 +27,7 @@ const replacements = [
 		process.env.NEXT_PUBLIC_ZERO_CACHE_URL || "http://localhost:4848",
 	],
 	["__NEXT_PUBLIC_DEPLOYMENT_MODE__", process.env.NEXT_PUBLIC_DEPLOYMENT_MODE || "self-hosted"],
+	["__NEXT_PUBLIC_QUANT_BETA__", process.env.NEXT_PUBLIC_QUANT_BETA || "false"],
 ];
 
 let filesProcessed = 0;

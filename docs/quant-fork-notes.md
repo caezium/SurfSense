@@ -99,6 +99,9 @@ Tracked here so a future merge can decide what to keep:
 | `scripts/quant-smoke.sh` | New | Issue 0001 acceptance |
 | `docs/smoke-output.md` | New | Captures Q+A+citations for the smoke run |
 | `EMBEDDING_MODEL` default | We recommend `openai://text-embedding-3-small` for lite | Default `sentence-transformers/all-MiniLM-L6-v2` needs torch, not in lite image |
+| `surfsense_web/lib/features.ts` + `NEXT_PUBLIC_QUANT_BETA` | New env-gated allowlist hides every connector except Notion + WeChat from the catalog/source-add modal when `true` | Issue 0003 — beta researchers should not be distracted by 27+ unsupported sources |
+| `EnumConnectorName.WECHAT_CONNECTOR` | New enum entry (no UI/data wired yet) | Forward-declared so issue 0004 (WeChat connector) can wire data without touching enums |
+| `surfsense_web/Dockerfile` + `docker-entrypoint.js` | Added `NEXT_PUBLIC_QUANT_BETA` placeholder + runtime substitution | Keeps a single image runtime-reconfigurable between beta and full mode |
 
 ## Known gaps surfaced while running 0001
 

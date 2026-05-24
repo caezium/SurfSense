@@ -45,3 +45,11 @@ export const isSelfHosted = () => DEPLOYMENT_MODE === "self-hosted";
 
 // Helper to check if running in cloud mode
 export const isCloud = () => DEPLOYMENT_MODE === "cloud";
+
+// Quant 研报 beta: when true, the UI hides every connector except the
+// quant-research allowlist (see lib/features.ts). Env-only flag, no UI toggle.
+// Placeholder: __NEXT_PUBLIC_QUANT_BETA__
+export const QUANT_BETA = process.env.NEXT_PUBLIC_QUANT_BETA === "true";
+
+// Helper to check if the quant beta gate is active.
+export const isQuantBeta = () => QUANT_BETA;
