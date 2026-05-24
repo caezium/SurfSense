@@ -65,6 +65,7 @@ class DocumentType(StrEnum):
     COMPOSIO_GMAIL_CONNECTOR = "COMPOSIO_GMAIL_CONNECTOR"
     COMPOSIO_GOOGLE_CALENDAR_CONNECTOR = "COMPOSIO_GOOGLE_CALENDAR_CONNECTOR"
     LOCAL_FOLDER_FILE = "LOCAL_FOLDER_FILE"
+    WECHAT_ARTICLE = "WECHAT_ARTICLE"  # WeChat 公众号 article (quant fork — issue 0004)
 
 
 # Native Google document types → their legacy Composio equivalents.

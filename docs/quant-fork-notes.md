@@ -104,6 +104,8 @@ Tracked here so a future merge can decide what to keep:
 | `SearchSourceConnectorType.WECHAT_CONNECTOR` | Backend enum entry mirroring frontend | Issue 0004 — backend needs to recognize the connector type for future indexer dispatch |
 | `surfsense_backend/app/connectors/wechat/` | New connector module (URL → parsed article: title, author, date, markdown body, image URLs) with cached-HTML unit tests | Issue 0004 — single-URL 公众号 ingest. Route + indexer dispatch wiring is a deliberate follow-up |
 | `beautifulsoup4` added as direct dep | Was transitive via firecrawl/markdownify; now imported explicitly by the WeChat connector | Avoid relying on transitive availability for first-party code |
+| `DocumentType.WECHAT_ARTICLE` + `process_wechat_article_task` Celery task + `/documents` POST branch + `add_wechat_article_document` processor | New backend wiring routes a WeChat URL through the standard 2-phase document flow (pending → processing → ready/failed) | Issue 0004 follow-up — completes the ingest path so the frontend can POST a 公众号 URL to `/api/v1/documents` and get a queryable document, mirroring the YouTube pattern |
+| `documentTypeEnum` adds `WECHAT_ARTICLE` (frontend) | Lets the existing `createDocumentMutationAtom` accept WeChat URLs as a document_type | Issue 0004 follow-up — backend now accepts it; a dedicated `wechat-crawler` URL-input view is still pending (parallels `youtube-crawler-view.tsx`) |
 | `surfsense_web/Dockerfile` + `docker-entrypoint.js` | Added `NEXT_PUBLIC_QUANT_BETA` placeholder + runtime substitution | Keeps a single image runtime-reconfigurable between beta and full mode |
 
 ## Known gaps surfaced while running 0001

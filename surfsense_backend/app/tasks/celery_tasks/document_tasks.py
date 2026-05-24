@@ -17,6 +17,7 @@ from app.tasks.connector_indexers.local_folder_indexer import (
 )
 from app.tasks.document_processors import (
     add_extension_received_document,
+    add_wechat_article_document,
     add_youtube_video_document,
 )
 
@@ -533,6 +534,118 @@ async def _process_youtube_video(url: str, search_space_id: int, user_id: str):
             raise
         finally:
             # Stop heartbeat — key deleted on success, expires on crash
+            heartbeat_task.cancel()
+            _stop_heartbeat(notification.id)
+
+
+@celery_app.task(name="process_wechat_article", bind=True)
+def process_wechat_article_task(self, url: str, search_space_id: int, user_id: str):
+    """Celery task to fetch + parse a WeChat 公众号 article URL.
+
+    Mirrors `process_youtube_video_task`: notification + heartbeat for stale
+    detection, then delegates to `add_wechat_article_document`.
+    """
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        loop.run_until_complete(
+            _process_wechat_article(url, search_space_id, user_id)
+        )
+    finally:
+        loop.close()
+
+
+async def _process_wechat_article(url: str, search_space_id: int, user_id: str):
+    async with get_celery_session_maker()() as session:
+        task_logger = TaskLoggingService(session, search_space_id)
+
+        # Short display name for the notification — full title arrives later.
+        display_url = url.split("?")[0]
+        notification = (
+            await NotificationService.document_processing.notify_processing_started(
+                session=session,
+                user_id=UUID(user_id),
+                document_type="WECHAT_ARTICLE",
+                document_name=f"WeChat: {display_url}",
+                search_space_id=search_space_id,
+            )
+        )
+
+        _start_heartbeat(notification.id)
+        heartbeat_task = asyncio.create_task(_run_heartbeat_loop(notification.id))
+
+        log_entry = await task_logger.log_task_start(
+            task_name="process_wechat_article",
+            source="document_processor",
+            message=f"Starting WeChat article processing for: {url}",
+            metadata={"document_type": "WECHAT_ARTICLE", "url": url, "user_id": user_id},
+        )
+
+        try:
+            await NotificationService.document_processing.notify_processing_progress(
+                session,
+                notification,
+                stage="parsing",
+                stage_message="Fetching WeChat article",
+            )
+
+            result = await add_wechat_article_document(
+                session, url, search_space_id, user_id, notification=notification
+            )
+
+            if result:
+                await task_logger.log_task_success(
+                    log_entry,
+                    f"Successfully processed WeChat article: {result.title}",
+                    {
+                        "document_id": result.id,
+                        "content_hash": result.content_hash,
+                    },
+                )
+                await (
+                    NotificationService.document_processing.notify_processing_completed(
+                        session=session,
+                        notification=notification,
+                        document_id=result.id,
+                        chunks_count=None,
+                    )
+                )
+            else:
+                await task_logger.log_task_success(
+                    log_entry,
+                    f"WeChat article already exists (duplicate): {url}",
+                    {"duplicate_detected": True},
+                )
+                await (
+                    NotificationService.document_processing.notify_processing_completed(
+                        session=session,
+                        notification=notification,
+                        error_message="Article already exists (duplicate)",
+                    )
+                )
+        except Exception as e:
+            await task_logger.log_task_failure(
+                log_entry,
+                f"Failed to process WeChat article: {url}",
+                str(e),
+                {"error_type": type(e).__name__},
+            )
+            try:
+                await session.refresh(notification)
+                await (
+                    NotificationService.document_processing.notify_processing_completed(
+                        session=session,
+                        notification=notification,
+                        error_message=str(e)[:100],
+                    )
+                )
+            except Exception as notif_error:
+                logger.error(
+                    f"Failed to update notification on failure: {notif_error!s}"
+                )
+            logger.error(f"Error processing WeChat article: {e!s}")
+            raise
+        finally:
             heartbeat_task.cancel()
             _stop_heartbeat(notification.id)
 

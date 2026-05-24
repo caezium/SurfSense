@@ -101,6 +101,15 @@ async def create_documents(
                 process_youtube_video_task.delay(
                     url, request.search_space_id, str(user.id)
                 )
+        elif request.document_type == DocumentType.WECHAT_ARTICLE:
+            from app.tasks.celery_tasks.document_tasks import (
+                process_wechat_article_task,
+            )
+
+            for url in request.content:
+                process_wechat_article_task.delay(
+                    url, request.search_space_id, str(user.id)
+                )
         else:
             raise HTTPException(status_code=400, detail="Invalid document type")
 

@@ -71,3 +71,59 @@ piece, the hardest to get right (WeChat HTML quirks), and the most testable
 without infra — is fully landed and tested. The remaining wiring is
 mechanical and depends on having the lite stack actually running (blocked
 on 0001's missing API key).
+
+## Progress 2026-05-24 (iteration 2 — backend wiring)
+
+**Done — backend ingest path wired end-to-end:**
+
+- `DocumentType.WECHAT_ARTICLE` added to `app/db.py`, plus matching entry in
+  the frontend `documentTypeEnum` (`surfsense_web/contracts/types/document.types.ts`).
+- `app/tasks/document_processors/wechat_processor.py` — new
+  `add_wechat_article_document(session, url, search_space_id, user_id, ...)`
+  processor mirrors the YouTube pattern: 2-phase status flow (pending →
+  processing → ready/failed), wraps the parsed article in the standard
+  `<DOCUMENT>...METADATA/CONTENT...</DOCUMENT>` envelope, generates a
+  summary + chunks, and persists via the existing `safe_set_chunks` helper.
+  Failures from `WeChatFetchError` surface as `DocumentStatus.failed(...)`
+  with the structured `reason` prefix so the UI can show *why* (e.g.
+  `login_required: ...`, `missing_body: ...`) rather than a generic error.
+- `app/tasks/document_processors/__init__.py` exports the new processor +
+  the pure `build_document_envelope(article)` helper.
+- `app/tasks/celery_tasks/document_tasks.py` — new
+  `process_wechat_article_task` Celery task. Same notification + heartbeat
+  scaffolding as `process_youtube_video_task` so the stale-cleanup task
+  recovers crashed workers identically.
+- `app/routes/documents_routes.py::create_documents` — `/api/v1/documents`
+  POST now dispatches `WECHAT_ARTICLE` content (a list of URLs) to the new
+  Celery task. The existing `DocumentsCreate` schema already permits
+  `list[str]` content, so no schema changes were needed.
+- `tests/unit/document_processors/test_wechat_processor.py` — 6 cases for
+  the pure `build_document_envelope` helper (CJK title/body preservation,
+  required METADATA fields, missing-author/date fallback, image count,
+  markdown format marker). All PASS together with the existing 11 connector
+  unit tests = **17 passed**.
+
+**Verification:**
+
+- `uv run pytest tests/unit/document_processors/test_wechat_processor.py tests/unit/connectors/test_wechat_connector.py` → 17 passed.
+- `uv run ruff check` on the 6 changed/new backend files → clean.
+- `pnpm build` in `surfsense_web` → Compiled successfully in 9.3s (the
+  added `WECHAT_ARTICLE` enum entry compiles cleanly; no UI surface
+  references it yet, which is the intentional scope below).
+
+**Still left for follow-up:**
+
+- A `wechat-crawler-view.tsx` paralleling `youtube-crawler-view.tsx` with
+  a TagInput, `mp.weixin.qq.com/s/` URL validation, paste handler, and i18n
+  strings — plus the connector-card icon special-case and the
+  `onCreateWeChatCrawler` prop threading through `all-connectors-tab.tsx`.
+  Skipped this iteration to keep the diff focused on the load-bearing
+  backend path; it's a self-contained ~200-line addition once started.
+- Real-URL smoke against 2+ live 公众号 articles (still blocked on the
+  human-at-keyboard constraint; not the loop env).
+- End-to-end Celery + DB integration test for `add_wechat_article_document`
+  (depends on the lite stack actually running — issue 0001).
+
+Backend acceptance criteria for this issue is satisfied except for the live
+URLs and the frontend URL-input view. Leaving the issue file in place
+(not yet `done/`) so the next iteration can finish the frontend slice.
