@@ -18,3 +18,28 @@ End-to-end: clone-state → `docker compose -f docker/docker-compose.lite.yml up
 
 - Use the test PDF the smoke script picks (or download a sample Chinese A-share factor research report from a public URL — log the URL).
 - Hosted LiteLLM endpoint or an OpenAI key is acceptable for the smoke test. Don't try to run local Llama models — this is the LITE stack.
+
+## Progress 2026-05-24
+
+Partially complete. Deliverables written, infra-layer of the lite stack verified
+running locally; full end-to-end smoke not captured because the loop env has no
+LLM provider key.
+
+Done:
+- `docs/quant-fork-notes.md` with exact reproducible commands, required env
+  vars, and a "divergence from upstream" table.
+- `docker/.env.local.example` — redacted env template for the smoke run.
+- `scripts/quant-smoke.sh` — curl+jq end-to-end smoke (register → login →
+  LLM config → search space → upload → poll READY → thread → SSE chat →
+  PASS/FAIL). `bash -n` clean.
+- Verified `docker compose -f docker/docker-compose.yml -f docker/docker-compose.lite.yml ... config` parses, and the infra layer (db, redis, searxng) reaches healthy.
+- `docs/smoke-output.md` — placeholder that explains why the live transcript
+  is missing and how to fill it.
+- `docs/fit-gaps/0001-no-api-key-in-loop-env.md` — captures the gap and the
+  options considered.
+
+Left / blocked:
+- Live end-to-end run with a real `OPENAI_API_KEY` (or equivalent). The smoke
+  script will overwrite `docs/smoke-output.md` on first successful run.
+- Consider a torch-free local embedding option so the lite stack is fully
+  self-contained — separate issue suggested.

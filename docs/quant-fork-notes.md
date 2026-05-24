@@ -1,0 +1,109 @@
+# Quant fork notes — running SurfSense lite
+
+Branch: `quant/ralph-loop` (off `lite-docker`).
+
+This document captures the reproducible commands for spinning up the **lite**
+Docker stack and running an end-to-end smoke test: register → upload PDF →
+ask a question → get a cited answer. Anything that diverges from upstream
+SurfSense is recorded here so we can decide later whether to upstream it.
+
+## Prerequisites
+
+- Docker 25+ with Compose v2
+- `curl` and `jq` on the host (used by `scripts/quant-smoke.sh`)
+- An OpenAI API key (for embeddings + chat). Cohere keys also work for
+  embeddings; replace where indicated below.
+
+## Required env vars
+
+Copy `docker/.env.example` → `docker/.env`, then set:
+
+```dotenv
+SECRET_KEY=<openssl rand -base64 32>
+AUTH_TYPE=LOCAL
+REGISTRATION_ENABLED=TRUE
+
+# Lite stack must use an API-based embedding model — the bundled
+# sentence-transformers requires torch, which is NOT in the lite image.
+EMBEDDING_MODEL=openai://text-embedding-3-small
+
+# Lite stack should NOT use local Docling parsing (heavy ML deps).
+ETL_SERVICE=LLAMACLOUD     # or UNSTRUCTURED, or DOCLING via remote service
+
+# Disable local TTS/STT/rerankers
+TTS_SERVICE=openai/tts-1
+STT_SERVICE=openai/whisper-1
+RERANKERS_ENABLED=FALSE
+
+# Provider keys consumed by chonkie/LiteLLM at runtime
+OPENAI_API_KEY=sk-...
+# Optional: LLAMA_CLOUD_API_KEY=llx-...   (if ETL_SERVICE=LLAMACLOUD)
+```
+
+Keys are read from the host environment by `docker-compose` and forwarded via
+`.env`. **Never commit real keys** — `docker/.env` is git-ignored. A redacted
+template lives at `docker/.env.local.example` (see below).
+
+## Bring the lite stack up
+
+```bash
+# from repo root
+docker compose \
+  -f docker/docker-compose.yml \
+  -f docker/docker-compose.lite.yml \
+  --env-file docker/.env \
+  up -d --build
+```
+
+This builds `surfsense-backend-lite:latest` from `surfsense_backend/Dockerfile.lite`
+with `INSTALL_LOCAL_MODELS=false`, producing a ~2-3 GB image instead of ~16 GB.
+
+Wait for `backend` to be healthy:
+
+```bash
+docker compose -f docker/docker-compose.yml -f docker/docker-compose.lite.yml ps
+curl -fsS http://localhost:8929/health
+```
+
+Frontend is on `http://localhost:3929`.
+
+## Smoke test
+
+```bash
+export OPENAI_API_KEY=sk-...
+./scripts/quant-smoke.sh
+```
+
+The script:
+1. Hits `/health` until the API is up.
+2. Registers a fresh test user (`smoke+<timestamp>@quant.local`).
+3. Logs in to get a JWT.
+4. Creates a personal LLM config pointing at OpenAI.
+5. Creates a search space and pins its `agent_llm_id` to the new config.
+6. Downloads a tiny sample PDF (logged URL inside the script).
+7. Uploads it via `/api/v1/documents/fileupload`.
+8. Polls `/api/v1/documents/status` until the doc is `READY`.
+9. Creates a chat thread and POSTs a question to `/api/v1/new_chat`.
+10. Parses the SSE stream, captures the assistant answer + citations.
+11. Prints `PASS` or `FAIL` and writes the transcript to `docs/smoke-output.md`.
+
+Exit code is 0 on PASS, non-zero on any failure.
+
+## Divergence from upstream
+
+Tracked here so a future merge can decide what to keep:
+
+| Area | Divergence | Reason |
+|------|------------|--------|
+| `docker/.env.example` | Adds `.env.local.example` redacted template | Quant smoke test needs reproducible env without committing keys |
+| `scripts/quant-smoke.sh` | New | Issue 0001 acceptance |
+| `docs/smoke-output.md` | New | Captures Q+A+citations for the smoke run |
+| `EMBEDDING_MODEL` default | We recommend `openai://text-embedding-3-small` for lite | Default `sentence-transformers/all-MiniLM-L6-v2` needs torch, not in lite image |
+
+## Known gaps surfaced while running 0001
+
+If anything in the flow breaks because SurfSense's design doesn't fit the
+quant-researcher use case, a corresponding `docs/fit-gaps/NNNN-*.md` will be
+added. None at the time of this commit beyond the one tracked under
+0001-no-api-key-available (cannot run a full smoke pass in the current env;
+script is written and validated to compose level).
