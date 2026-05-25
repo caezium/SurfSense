@@ -107,6 +107,10 @@ Tracked here so a future merge can decide what to keep:
 | `DocumentType.WECHAT_ARTICLE` + `process_wechat_article_task` Celery task + `/documents` POST branch + `add_wechat_article_document` processor | New backend wiring routes a WeChat URL through the standard 2-phase document flow (pending → processing → ready/failed) | Issue 0004 follow-up — completes the ingest path so the frontend can POST a 公众号 URL to `/api/v1/documents` and get a queryable document, mirroring the YouTube pattern |
 | `documentTypeEnum` adds `WECHAT_ARTICLE` (frontend) | Lets the existing `createDocumentMutationAtom` accept WeChat URLs as a document_type | Issue 0004 follow-up — backend now accepts it; a dedicated `wechat-crawler` URL-input view is still pending (parallels `youtube-crawler-view.tsx`) |
 | `surfsense_web/Dockerfile` + `docker-entrypoint.js` | Added `NEXT_PUBLIC_QUANT_BETA` placeholder + runtime substitution | Keeps a single image runtime-reconfigurable between beta and full mode |
+| `feedback` table + `Feedback` SQLAlchemy model + `FeedbackRating` enum (`UP` / `DOWN`) | New persistence for 👍/👎/comment on assistant messages. Unique on `(message_id, user_id)`; FK cascades on user + thread message + search space | Issue 0005 — beta reviewers need a way to log signal on every answer without a separate tool |
+| `POST /api/v1/feedback` + `GET /api/v1/feedback?workspace_id=&since=` | Upsert + workspace-scoped list endpoints | Issue 0005 acceptance; POST is idempotent on `(message_id, user_id)` so the optimistic UI can fire on every click |
+| `surfsense_web/components/assistant-ui/feedback-widget.tsx` + wire-in via `AssistantActionBar` | 👍 / 👎 + popover comment under each assistant message; optimistic local state with rollback on POST failure | Issue 0005 frontend slice |
+| Alembic `121_add_feedback_table` | New migration introducing the table + `feedback_rating` Postgres enum | Migrations run before app boot in the lite stack |
 
 ## Known gaps surfaced while running 0001
 

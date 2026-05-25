@@ -492,6 +492,19 @@
 		"duplicate_url_toast": "Duplicate URL",
 		"duplicate_url_toast_desc": "This WeChat article has already been added"
 	},
+	"feedback": {
+		"helpful": "This was helpful",
+		"not_helpful": "This wasn't helpful",
+		"undo": "Undo rating",
+		"add_comment": "Add feedback",
+		"edit_comment": "Edit feedback",
+		"comment_label": "Tell us more (optional)",
+		"comment_placeholder": "What was wrong or what made this answer good?",
+		"cancel": "Cancel",
+		"submit": "Submit",
+		"comment_saved_toast": "Feedback saved",
+		"error_toast": "Failed to save feedback"
+	},
 	"settings": {
 		"title": "Settings",
 		"subtitle": "Manage your LLM configurations and role assignments for this search space.",

@@ -476,6 +476,19 @@
 		"duplicate_url_toast": "重复的 URL",
 		"duplicate_url_toast_desc": "此公众号文章已添加"
 	},
+	"feedback": {
+		"helpful": "回答有帮助",
+		"not_helpful": "回答没有帮助",
+		"undo": "取消评价",
+		"add_comment": "补充反馈",
+		"edit_comment": "编辑反馈",
+		"comment_label": "说说理由（可选）",
+		"comment_placeholder": "哪里错了？或者哪里答得好？",
+		"cancel": "取消",
+		"submit": "提交",
+		"comment_saved_toast": "反馈已保存",
+		"error_toast": "反馈保存失败"
+	},
 	"settings": {
 		"title": "设置",
 		"subtitle": "管理此搜索空间的 LLM 配置和角色分配。",

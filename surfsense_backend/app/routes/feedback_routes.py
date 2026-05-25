@@ -42,7 +42,7 @@ async def get_feedback(
         description="ISO-8601 timestamp; inclusive lower bound on created_at",
     ),
     session: AsyncSession = Depends(get_async_session),
-    user: User = Depends(current_active_user),  # noqa: ARG001 — auth gate only
+    user: User = Depends(current_active_user),
 ):
     """List feedback rows for a workspace. Reviewer-dashboard read endpoint."""
     rows = await list_feedback(session, search_space_id=workspace_id, since=since)

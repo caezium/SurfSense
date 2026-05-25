@@ -26,6 +26,7 @@ import {
 	CitationMetadataProvider,
 	useAllCitationMetadata,
 } from "@/components/assistant-ui/citation-metadata-context";
+import { FeedbackWidget } from "@/components/assistant-ui/feedback-widget";
 import { MarkdownText } from "@/components/assistant-ui/markdown-text";
 import { ToolFallback } from "@/components/assistant-ui/tool-fallback";
 import { TooltipIconButton } from "@/components/assistant-ui/tooltip-icon-button";
@@ -584,6 +585,8 @@ export const AssistantMessage: FC = () => {
 
 const AssistantActionBar: FC = () => {
 	const isLast = useAuiState((s) => s.message.isLast);
+	const messageId = useAuiState(({ message }) => message?.id);
+	const dbMessageId = parseMessageId(messageId);
 	const aui = useAui();
 	const api = useElectronAPI();
 
@@ -618,6 +621,7 @@ const AssistantActionBar: FC = () => {
 					</TooltipIconButton>
 				</ActionBarPrimitive.Reload>
 			)}
+			{dbMessageId !== null && <FeedbackWidget dbMessageId={dbMessageId} />}
 			{isQuickAssist && (
 				<TooltipIconButton
 					tooltip="Paste back into source app"
