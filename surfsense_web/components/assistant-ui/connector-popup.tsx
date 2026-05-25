@@ -32,6 +32,7 @@ import { useIndexingConnectors } from "./connector-popup/hooks/use-indexing-conn
 import { ActiveConnectorsTab } from "./connector-popup/tabs/active-connectors-tab";
 import { AllConnectorsTab } from "./connector-popup/tabs/all-connectors-tab";
 import { ConnectorAccountsListView } from "./connector-popup/views/connector-accounts-list-view";
+import { WeChatCrawlerView } from "./connector-popup/views/wechat-crawler-view";
 import { YouTubeCrawlerView } from "./connector-popup/views/youtube-crawler-view";
 
 export interface ConnectorIndicatorHandle {
@@ -102,6 +103,7 @@ export const ConnectorIndicator = forwardRef<ConnectorIndicatorHandle, Connector
 			viewingAccountsType,
 			viewingMCPList,
 			isYouTubeView,
+			isWeChatView,
 			isFromOAuth,
 			setSearchQuery,
 			setStartDate,
@@ -116,6 +118,7 @@ export const ConnectorIndicator = forwardRef<ConnectorIndicatorHandle, Connector
 			handleConnectNonOAuth,
 			handleCreateWebcrawler,
 			handleCreateYouTubeCrawler,
+			handleCreateWeChatCrawler,
 			handleSubmitConnectForm,
 			handleStartIndexing,
 			handleSkipIndexing,
@@ -125,6 +128,7 @@ export const ConnectorIndicator = forwardRef<ConnectorIndicatorHandle, Connector
 			handleBackFromEdit,
 			handleBackFromConnect,
 			handleBackFromYouTube,
+			handleBackFromWeChat,
 			handleViewAccountsList,
 			handleBackFromAccountsList,
 			handleBackFromMCPList,
@@ -222,6 +226,8 @@ export const ConnectorIndicator = forwardRef<ConnectorIndicatorHandle, Connector
 					{/* YouTube Crawler View - shown when adding YouTube videos */}
 					{isYouTubeView && searchSpaceId ? (
 						<YouTubeCrawlerView searchSpaceId={searchSpaceId} onBack={handleBackFromYouTube} />
+					) : isWeChatView && searchSpaceId ? (
+						<WeChatCrawlerView searchSpaceId={searchSpaceId} onBack={handleBackFromWeChat} />
 					) : viewingMCPList ? (
 						<ConnectorAccountsListView
 							connectorType="MCP_CONNECTOR"
@@ -420,6 +426,9 @@ export const ConnectorIndicator = forwardRef<ConnectorIndicatorHandle, Connector
 												}
 												onCreateYouTubeCrawler={
 													hasDocumentSummaryLLM ? handleCreateYouTubeCrawler : () => {}
+												}
+												onCreateWeChatCrawler={
+													hasDocumentSummaryLLM ? handleCreateWeChatCrawler : () => {}
 												}
 												onManage={handleStartEdit}
 												onViewAccountsList={handleViewAccountsList}

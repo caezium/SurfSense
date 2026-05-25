@@ -119,6 +119,12 @@ export const CRAWLERS = [
 		description: "Index and periodically sync web content",
 		connectorType: EnumConnectorName.WEBCRAWLER_CONNECTOR,
 	},
+	{
+		id: "wechat-crawler",
+		title: "WeChat 公众号",
+		description: "Ingest mp.weixin.qq.com articles",
+		connectorType: EnumConnectorName.WECHAT_CONNECTOR,
+	},
 ] as const;
 
 // Non-OAuth Connectors (redirect to old connector config pages)

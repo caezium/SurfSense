@@ -197,6 +197,9 @@ export const useConnectorDialog = () => {
 	// YouTube view state
 	const [isYouTubeView, setIsYouTubeView] = useState(false);
 
+	// WeChat 公众号 article view state
+	const [isWeChatView, setIsWeChatView] = useState(false);
+
 	// Track whether the current indexing config came from an OAuth redirect
 	const [isFromOAuth, setIsFromOAuth] = useState(false);
 
@@ -373,6 +376,12 @@ export const useConnectorDialog = () => {
 	const handleCreateYouTubeCrawler = useCallback(() => {
 		if (!searchSpaceId) return;
 		setIsYouTubeView(true);
+	}, [searchSpaceId]);
+
+	// Handle creating WeChat article crawler (not a connector, shows view in popup)
+	const handleCreateWeChatCrawler = useCallback(() => {
+		if (!searchSpaceId) return;
+		setIsWeChatView(true);
 	}, [searchSpaceId]);
 
 	// Handle creating webcrawler connector
@@ -681,6 +690,11 @@ export const useConnectorDialog = () => {
 	// Handle going back from YouTube view
 	const handleBackFromYouTube = useCallback(() => {
 		setIsYouTubeView(false);
+	}, []);
+
+	// Handle going back from WeChat view
+	const handleBackFromWeChat = useCallback(() => {
+		setIsWeChatView(false);
 	}, []);
 
 	// Handle viewing accounts list for OAuth connector type
@@ -1313,6 +1327,7 @@ export const useConnectorDialog = () => {
 				setIsScrolled(false);
 				setSearchQuery("");
 				setIsYouTubeView(false);
+				setIsWeChatView(false);
 				setIsFromOAuth(false);
 				if (!isStartingIndexing && !isSaving && !isDisconnecting && !isCreatingConnector) {
 					setIndexingConfig(null);
@@ -1373,6 +1388,7 @@ export const useConnectorDialog = () => {
 		viewingAccountsType,
 		viewingMCPList,
 		isYouTubeView,
+		isWeChatView,
 		isFromOAuth,
 
 		// Setters
@@ -1392,6 +1408,7 @@ export const useConnectorDialog = () => {
 		handleConnectNonOAuth,
 		handleCreateWebcrawler,
 		handleCreateYouTubeCrawler,
+		handleCreateWeChatCrawler,
 		handleSubmitConnectForm,
 		handleAutoIndex,
 		handleStartIndexing,
@@ -1402,6 +1419,7 @@ export const useConnectorDialog = () => {
 		handleBackFromEdit,
 		handleBackFromConnect,
 		handleBackFromYouTube,
+		handleBackFromWeChat,
 		handleViewAccountsList,
 		handleBackFromAccountsList,
 		handleViewMCPList,

@@ -59,6 +59,7 @@ interface AllConnectorsTabProps {
 	onConnectNonOAuth?: (connectorType: string) => void;
 	onCreateWebcrawler?: () => void;
 	onCreateYouTubeCrawler?: () => void;
+	onCreateWeChatCrawler?: () => void;
 	onManage?: (connector: SearchSourceConnector) => void;
 	onViewAccountsList?: (connectorType: string, connectorTitle: string) => void;
 }
@@ -74,6 +75,7 @@ export const AllConnectorsTab: FC<AllConnectorsTabProps> = ({
 	onConnectNonOAuth,
 	onCreateWebcrawler,
 	onCreateYouTubeCrawler,
+	onCreateWeChatCrawler,
 	onManage,
 	onViewAccountsList,
 }) => {
@@ -240,7 +242,11 @@ export const AllConnectorsTab: FC<AllConnectorsTabProps> = ({
 	const renderCrawlerCard = (crawler: CrawlerConnector) => {
 		const isYouTube = crawler.id === "youtube-crawler";
 		const isWebcrawler = crawler.id === "webcrawler-connector";
-		const isConnected = crawler.connectorType ? connectedTypes.has(crawler.connectorType) : false;
+		const isWeChat = crawler.id === "wechat-crawler";
+		// WeChat is a one-shot URL ingest (like YouTube), not a managed connector row,
+		// so treat it as never-connected — clicking the card always opens the URL view.
+		const isConnected =
+			!isWeChat && crawler.connectorType ? connectedTypes.has(crawler.connectorType) : false;
 		const isConnecting = connectingId === crawler.id;
 
 		const actualConnector =
@@ -258,15 +264,17 @@ export const AllConnectorsTab: FC<AllConnectorsTabProps> = ({
 		const handleConnect =
 			isYouTube && onCreateYouTubeCrawler
 				? onCreateYouTubeCrawler
-				: isWebcrawler && onCreateWebcrawler
-					? onCreateWebcrawler
-					: crawler.connectorType && onConnectNonOAuth
-						? () => {
-								if (crawler.connectorType) {
-									onConnectNonOAuth(crawler.connectorType);
+				: isWeChat && onCreateWeChatCrawler
+					? onCreateWeChatCrawler
+					: isWebcrawler && onCreateWebcrawler
+						? onCreateWebcrawler
+						: crawler.connectorType && onConnectNonOAuth
+							? () => {
+									if (crawler.connectorType) {
+										onConnectNonOAuth(crawler.connectorType);
+									}
 								}
-							}
-						: () => {};
+							: () => {};
 
 		return (
 			<ConnectorCard

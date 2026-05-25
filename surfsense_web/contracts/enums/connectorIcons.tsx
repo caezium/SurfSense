@@ -1,4 +1,4 @@
-import { IconUsersGroup } from "@tabler/icons-react";
+import { IconBrandWechat, IconUsersGroup } from "@tabler/icons-react";
 import {
 	BookOpen,
 	File,
@@ -71,6 +71,8 @@ export const getConnectorIcon = (connectorType: EnumConnectorName | string, clas
 			return <Globe {...iconProps} />;
 		case EnumConnectorName.YOUTUBE_CONNECTOR:
 			return <Image src="/connectors/youtube.svg" alt="YouTube" {...imgProps} />;
+		case EnumConnectorName.WECHAT_CONNECTOR:
+			return <IconBrandWechat {...iconProps} />;
 		case EnumConnectorName.CIRCLEBACK_CONNECTOR:
 			return <Image src="/connectors/circleback.svg" alt="Circleback" {...imgProps} />;
 		case EnumConnectorName.MCP_CONNECTOR:
@@ -92,6 +94,9 @@ export const getConnectorIcon = (connectorType: EnumConnectorName | string, clas
 			return <Globe {...iconProps} />;
 		case "YOUTUBE_VIDEO":
 			return <Image src="/connectors/youtube.svg" alt="YouTube" {...imgProps} />;
+		case "WECHAT_ARTICLE":
+		case "WECHAT_CONNECTOR":
+			return <IconBrandWechat {...iconProps} />;
 		case "MICROSOFT_TEAMS":
 		case "ms-teams":
 			return <Image src="/connectors/microsoft-teams.svg" alt="Microsoft Teams" {...imgProps} />;

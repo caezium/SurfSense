@@ -156,7 +156,7 @@ export const ConnectorCard: FC<ConnectorCardProps> = ({
 						? "Unavailable"
 						: isConnected
 							? "Manage"
-							: id === "youtube-crawler"
+							: id === "youtube-crawler" || id === "wechat-crawler"
 								? "Add"
 								: connectorType
 									? "Connect"
