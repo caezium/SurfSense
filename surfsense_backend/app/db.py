@@ -2195,6 +2195,58 @@ else:
         )
 
 
+class FeedbackRating(StrEnum):
+    """Thumbs-up / thumbs-down rating on an assistant answer."""
+
+    UP = "UP"
+    DOWN = "DOWN"
+
+
+class Feedback(BaseModel, TimestampMixin):
+    """
+    User feedback (👍 / 👎 + optional comment) on an assistant chat message.
+
+    One row per (message_id, user_id) — upserted by the POST handler. Used by
+    the quant-beta loop to collect grounding/citation quality signal for a
+    future reviewer dashboard.
+    """
+
+    __tablename__ = "feedback"
+
+    message_id = Column(
+        Integer,
+        ForeignKey("new_chat_messages.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    # Denormalized search_space (= "workspace") for cheap filtering on the
+    # reviewer GET endpoint without a join through messages -> threads.
+    search_space_id = Column(
+        Integer,
+        ForeignKey("searchspaces.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    user_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("user.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    rating = Column(SQLAlchemyEnum(FeedbackRating), nullable=False)
+    comment = Column(Text, nullable=True)
+    updated_at = Column(
+        TIMESTAMP(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )
+
+    __table_args__ = (
+        UniqueConstraint("message_id", "user_id", name="uq_feedback_message_user"),
+    )
+
+
 class RefreshToken(Base, TimestampMixin):
     """
     Stores refresh tokens for user session management.
