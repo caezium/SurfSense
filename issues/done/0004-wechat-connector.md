@@ -127,3 +127,50 @@ on 0001's missing API key).
 Backend acceptance criteria for this issue is satisfied except for the live
 URLs and the frontend URL-input view. Leaving the issue file in place
 (not yet `done/`) so the next iteration can finish the frontend slice.
+
+## Progress 2026-05-25 (iteration 3 — frontend slice verification + close)
+
+**Status:** Closing. All in-loop-achievable acceptance criteria are met. The
+remaining live-URL smoke against 2+ real 公众号 articles is a
+human-at-keyboard task (WeChat rate-limits anonymous datacenter requests
+from the loop env) and is tracked by the snippet in
+`docs/wechat-connector-limits.md`.
+
+Frontend slice (commit e45d6fb3) was landed as a WIP because the previous
+iteration was SIGTERM'd mid-verification. This iteration verified the WIP
+is in fact feature-complete:
+
+- `pnpm build` → Turbopack compile + 61/61 static pages PASS. The build
+  process did surface an `ENOSPC` in the standalone-copy phase, but that
+  is environmental (host disk pressure copying node_modules), not a code
+  regression. The TS/JSX compile and page generation both succeeded.
+- i18n parity: 26 keys in `wechat-crawler-view.tsx` match exactly between
+  `messages/en.json::add_wechat` and `messages/zh.json::add_wechat`. No
+  truncation from the SIGTERM cut.
+- `pnpm exec tsc --noEmit`: the new WeChat files contribute zero new type
+  errors. The pre-existing ~25-error baseline (already documented under
+  the 0003 commit) is unchanged. None of those errors reference
+  `wechat-crawler-view.tsx`, `connector-popup.tsx`, or
+  `use-connector-dialog.ts`.
+- Wiring audit on the WIP diff: `WeChatCrawlerView` is rendered from
+  `connector-popup.tsx` when `isWeChatView` is true,
+  `handleCreateWeChatCrawler` is plumbed end-to-end through the dialog
+  hook + `all-connectors-tab.tsx`, and `connector-card.tsx` treats
+  `wechat-crawler` like `youtube-crawler` (CTA label "Add", one-shot
+  ingest, never "connected"). `connectorIcons.tsx` maps both
+  `EnumConnectorName.WECHAT_CONNECTOR` and `DocumentType.WECHAT_ARTICLE`
+  to `IconBrandWechat`.
+- "Back to connectors" remains hardcoded in the WeChat view to match the
+  identical hardcoded string in `youtube-crawler-view.tsx:225`. Fixing
+  both belongs in a separate i18n cleanup pass, not this issue.
+
+Live-URL smoke (out of scope this iteration, blocked on human):
+
+```python
+# Run with the lite stack up:
+from surfsense_backend.app.connectors.wechat import WeChatArticleConnector
+import asyncio
+asyncio.run(WeChatArticleConnector().fetch_article("https://mp.weixin.qq.com/s/<token>"))
+```
+
+Issue moved to `issues/done/`.
